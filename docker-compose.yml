@@ -1,0 +1,82 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:17-alpine
+    container_name: dims-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - dims-network
+    restart: unless-stopped
+
+  # DIMS Backend (.NET)
+  backend:
+    build:
+      context: ./DIMS-Backend
+      dockerfile: dockerfile
+    container_name: dims-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: http://+:8000
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      JWT_ISSUER: ${JWT_ISSUER}
+      JWT_AUDIENCE: ${JWT_AUDIENCE}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+    ports:
+      - "8000:8000"
+    networks:
+      - dims-network
+    restart: unless-stopped
+
+  # DIMS Frontend (Astro)
+  frontend:
+    build:
+      context: ./DIMS_Astro
+      dockerfile: dockerfile
+      args:
+        PUBLIC_API_URL: http://localhost:8000/api
+        PUBLIC_APP_NAME: ${PUBLIC_APP_NAME:-DIMS Portal}
+    container_name: dims-frontend
+    user: "root"
+    depends_on:
+      - backend
+    command: npm run dev -- --host 0.0.0.0
+    environment:
+      PUBLIC_API_URL: http://localhost:8000/api
+      INTERNAL_API_URL: http://backend:8000/api
+      PUBLIC_APP_NAME: ${PUBLIC_APP_NAME:-DIMS Portal}
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./DIMS_Astro:/app
+      - /app/node_modules
+    networks:
+      - dims-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  dims-network:
+    driver: bridge

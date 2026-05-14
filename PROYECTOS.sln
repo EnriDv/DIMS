@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DIMS-Backend", "DIMS-Backend\DIMS-Backend.csproj", "{1D175335-DF10-F6EE-4A78-B2954016C12C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{1D175335-DF10-F6EE-4A78-B2954016C12C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1D175335-DF10-F6EE-4A78-B2954016C12C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1D175335-DF10-F6EE-4A78-B2954016C12C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1D175335-DF10-F6EE-4A78-B2954016C12C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {2133445E-0BC9-421D-9DD2-C248953DFFA7}
+	EndGlobalSection
+EndGlobal
